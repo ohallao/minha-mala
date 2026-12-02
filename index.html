@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha mala</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--tx:#1c1c1a;--mut:#74726b;--ln:#e3e0d8;--ac:#1f6f5c;--acx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151614;--card:#1f211e;--tx:#ecebe6;--mut:#999790;--ln:#32342f;--ac:#5cc4a8;--acx:#0d1a16}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151614;--card:#1f211e;--tx:#ecebe6;--mut:#999790;--ln:#32342f;--ac:#5cc4a8;--acx:#0d1a16}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 14px}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,button,select{font:inherit;color:var(--tx)}
+input[type=text],input[type=number],input[type=date],select{padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card)}
+input[type=text]{flex:1;min-width:0}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--card);border-radius:10px;padding:10px 14px}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.chip{padding:7px 12px;border-radius:999px;font-size:14px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{white-space:nowrap}
+.tabs button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.bar{height:8px;background:var(--ln);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.cat{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:4px 14px;margin-bottom:10px}
+.cat h3{font-size:14px;margin:10px 0 2px;color:var(--mut)}
+.it{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--ln)}
+.it:first-of-type{border-top:0}
+.it>input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.it .t{flex:1;min-width:0}
+.it.done .t{text-decoration:line-through;color:var(--mut)}
+.tot{font-weight:600;min-width:34px;text-align:right}
+.it input[type=number]{width:54px;padding:5px 6px;font-size:14px}
+.it select{padding:5px 4px;font-size:14px}
+.it .x{border:0;background:none;color:var(--mut);padding:2px 6px}
+.mut{color:var(--mut);font-size:14px}
+.big{width:80px}
+</style>
+</head>
+<body>
+<main>
+<h1>🧳 Minha mala</h1>
+<div class="tabs" id="tabs"></div>
+<div class="row" style="margin-top:10px"><input type="text" id="nt" placeholder="Nova viagem"><button class="p" id="nb">Criar</button></div>
+<div id="app"></div>
+</main>
+<script>
+// item: "texto" (1 fixo) ou [texto, "dia"|"noite"|"fixo", quantidade]
+const BASE={
+"Documentos":["RG / CNH","Cartões e dinheiro","Comprovantes de reserva"],
+"Higiene":["Escova e pasta de dente","Desodorante","Shampoo","Protetor solar"],
+"Roupas":[["Cuecas","dia",2],["Meias","dia",1],["Camisetas","dia",1],["Shorts / calças","dia",1],["Pijama","noite",1]],
+"Eletrônicos":["Celular","Carregador","Power bank","Fones de ouvido"],
+"Saúde":["Remédios de uso contínuo","Kit básico (analgésico, curativos)"]
+};
+const MODS={
+internacional:{l:"Internacional",i:{"Documentos":["Passaporte","Visto / autorização, se houver","Seguro viagem","Cópias digitais dos documentos"],"Eletrônicos":["Adaptador de tomada"],"Outros":["Moeda local / cartão internacional"]}},
+frio:{l:"Frio",i:{"Roupas":["Casaco pesado","Segunda pele térmica","Gorro","Luvas","Cachecol",["Meias grossas","dia",1]],"Higiene":["Hidratante","Protetor labial"]}},
+calor:{l:"Calor",i:{"Roupas":["Chapéu ou boné","Óculos de sol"]}},
+chuva:{l:"Chuva",i:{"Roupas":["Capa de chuva / corta-vento"],"Outros":["Capa impermeável para mochila"]}},
+praia:{l:"Praia",i:{"Roupas":[["Roupa de banho","fixo",2],"Chinelo","Saída de praia"],"Outros":["Toalha de praia","Repelente"]}},
+trilha:{l:"Trilha",i:{"Roupas":["Tênis / bota de trilha",["Meias de trilha","dia",1],["Roupa de secagem rápida","dia",1]],"Outros":["Mochila de ataque","Garrafa de água / reservatório",["Lanche e barras","dia",3],"Lanterna / headlamp","Repelente","Kit de primeiros socorros"]}},
+trabalho:{l:"Trabalho",i:{"Roupas":[["Roupa social","dia",1]],"Eletrônicos":["Notebook e carregador","Mouse"],"Outros":["Cartões / material de apresentação"]}},
+voo:{l:"Voo",i:{"Outros":["Travesseiro de pescoço","Tampão de ouvido","Garrafa vazia para encher após o controle"],"Documentos":["Cartão de embarque"]}}
+};
+let S={trips:[],cur:null};
+try{const r=localStorage.getItem("mala");if(r)S=JSON.parse(r)}catch(e){}
+S.trips.forEach(t=>{if(t.dias==null){t.dias=1;t.noites=0}t.items.forEach(i=>{if(!i.per){i.per="fixo";i.n=1}})});
+const save=()=>{try{localStorage.setItem("mala",JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const trip=()=>S.trips.find(t=>t.id===S.cur);
+const mult=(t,p)=>p==="dia"?t.dias:p==="noite"?t.noites:1;
+function addItems(t,src,obj){for(const c in obj)obj[c].forEach(x=>{const [text,per,n]=typeof x==="string"?[x,"fixo",1]:x;if(!t.items.some(i=>i.cat===c&&i.text===text))t.items.push({id:uid(),cat:c,text,per,n,done:false,src})})}
+function newTrip(name){const t={id:uid(),name,dias:1,noites:0,mods:[],items:[]};addItems(t,"base",BASE);S.trips.push(t);S.cur=t.id;save();render()}
+function toggleMod(k){const t=trip();const i=t.mods.indexOf(k);if(i>=0){t.mods.splice(i,1);t.items=t.items.filter(x=>x.src!==k)}else{t.mods.push(k);addItems(t,k,MODS[k].i)}save();render()}
+function render(){
+const tabs=document.getElementById("tabs");tabs.innerHTML="";
+S.trips.forEach(t=>{const b=document.createElement("button");b.textContent=t.name;if(t.id===S.cur)b.className="on";b.onclick=()=>{S.cur=t.id;save();render()};tabs.appendChild(b)});
+const app=document.getElementById("app");const t=trip();
+if(!t){app.innerHTML='<p class="mut">Crie uma viagem para começar.</p>';return}
+const done=t.items.filter(i=>i.done).length,tot=t.items.length;
+let h='<h2>Datas</h2><div class="row"><label>Ida <input type="date" id="di" value="'+(t.ini||'')+'"></label><label>Volta <input type="date" id="df" min="'+(t.ini||'')+'" value="'+(t.fim||'')+'"></label></div><p class="mut" style="margin:8px 0 0">'+(t.ini&&t.fim?t.dias+' dias · '+t.noites+' noites':'Escolha as datas de ida e volta.')+'</p>';
+h+='<h2>Tipo de viagem</h2><div class="row">'+Object.keys(MODS).map(k=>`<button class="chip ${t.mods.includes(k)?"on":""}" data-m="${k}">${MODS[k].l}</button>`).join("")+'</div>';
+h+=`<h2>Progresso · ${done}/${tot}</h2><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div>`;
+const cats=[...new Set(t.items.map(i=>i.cat))];
+cats.forEach(c=>{h+=`<div class="cat"><h3>${c}</h3>`+t.items.filter(i=>i.cat===c).map(i=>`<div class="it ${i.done?"done":""}"><input type="checkbox" data-c="${i.id}" ${i.done?"checked":""}><span class="t"></span><span class="tot">×${i.n*mult(t,i.per)}</span><input type="number" min="0" data-n="${i.id}" value="${i.n}"><select data-p="${i.id}"><option value="fixo"${i.per==="fixo"?" selected":""}>fixo</option><option value="dia"${i.per==="dia"?" selected":""}>/dia</option><option value="noite"${i.per==="noite"?" selected":""}>/noite</option></select><button class="x" data-d="${i.id}" title="Remover">✕</button></div>`).join("")+"</div>"});
+h+='<h2>Adicionar item</h2><div class="row"><input type="text" id="ai" placeholder="Item"><input type="text" id="ac" placeholder="Categoria" style="max-width:130px"></div><div class="row" style="margin-top:8px"><input type="number" id="an" min="0" value="1" style="width:70px"><select id="ap"><option value="fixo">fixo</option><option value="dia">/dia</option><option value="noite">/noite</option></select><button class="p" id="ab">Adicionar</button></div>';
+h+='<div class="row" style="margin-top:22px"><button id="rs">Desmarcar tudo</button><button id="dl">Excluir viagem</button></div>';
+app.innerHTML=h;
+const spans=app.querySelectorAll(".it .t");let n=0;
+cats.forEach(c=>t.items.filter(i=>i.cat===c).forEach(i=>{spans[n++].textContent=i.text}));
+const item=id=>t.items.find(x=>x.id===id);
+const calc=()=>{if(t.ini&&t.fim&&t.fim>=t.ini){const d=Math.round((Date.parse(t.fim)-Date.parse(t.ini))/864e5);t.noites=d;t.dias=d+1}};
+document.getElementById("di").onchange=e=>{t.ini=e.target.value;if(t.fim&&t.fim<t.ini)t.fim=t.ini;calc();save();render()};
+document.getElementById("df").onchange=e=>{t.fim=e.target.value;calc();save();render()};
+app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>toggleMod(b.dataset.m));
+app.querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{item(b.dataset.c).done=b.checked;save();render()});
+app.querySelectorAll("[data-n]").forEach(b=>b.onchange=()=>{item(b.dataset.n).n=Math.max(0,+b.value||0);save();render()});
+app.querySelectorAll("[data-p]").forEach(b=>b.onchange=()=>{item(b.dataset.p).per=b.value;save();render()});
+app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{t.items=t.items.filter(x=>x.id!==b.dataset.d);save();render()});
+document.getElementById("ab").onclick=()=>{const x=document.getElementById("ai").value.trim();if(!x)return;t.items.push({id:uid(),cat:document.getElementById("ac").value.trim()||"Outros",text:x,per:document.getElementById("ap").value,n:Math.max(0,+document.getElementById("an").value||0),done:false,src:"custom"});save();render()};
+document.getElementById("rs").onclick=()=>{t.items.forEach(i=>i.done=false);save();render()};
+document.getElementById("dl").onclick=()=>{if(!confirm("Excluir esta viagem?"))return;S.trips=S.trips.filter(x=>x.id!==t.id);S.cur=S.trips[0]?S.trips[0].id:null;save();render()};
+}
+document.getElementById("nb").onclick=()=>{const i=document.getElementById("nt");const v=i.value.trim();if(v){newTrip(v);i.value=""}};
+document.getElementById("nt").onkeydown=e=>{if(e.key==="Enter")document.getElementById("nb").click()};
+render();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>
