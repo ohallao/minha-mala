@@ -9,14 +9,12 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--tx:#1c1c1a;--mut:#74726b;--ln:#e3e0d8;--ac:#1f6f5c;--acx:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151614;--card:#1f211e;--tx:#ecebe6;--mut:#999790;--ln:#32342f;--ac:#5cc4a8;--acx:#0d1a16}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#151614;--card:#1f211e;--tx:#ecebe6;--mut:#999790;--ln:#32342f;--ac:#5cc4a8;--acx:#0d1a16}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f4ef;--card:#fff;--tx:#1c1c1a;--mut:#74726b;--ln:#e3e0d8;--ac:#1f6f5c;--acx:#fff;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151614;--card:#1f211e;--tx:#ecebe6;--mut:#999790;--ln:#32342f;--ac:#5cc4a8;--acx:#0d1a16;--bad:#f2867d}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:22px;margin:0 0 14px}
+h1{font-size:22px;margin:0 0 12px}
 h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:22px 0 8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input,button,select{font:inherit;color:var(--tx)}
@@ -26,6 +24,9 @@ button{cursor:pointer;border:1px solid var(--ln);background:var(--card);border-r
 button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .chip{padding:7px 12px;border-radius:999px;font-size:14px}
 .chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.nav{display:flex;gap:8px;margin-bottom:14px}
+.nav button{flex:1}
+.nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .tabs button{white-space:nowrap}
 .tabs button.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
@@ -33,28 +34,31 @@ button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
 .cat{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:4px 14px;margin-bottom:10px}
 .cat h3{font-size:14px;margin:10px 0 2px;color:var(--mut)}
-.it{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--ln)}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--ln)}
 .it:first-of-type{border-top:0}
 .it>input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac);flex:none}
 .it .t{flex:1;min-width:0}
 .it.done .t{text-decoration:line-through;color:var(--mut)}
 .tot{font-weight:600;min-width:34px;text-align:right}
-.it input[type=number]{width:54px;padding:5px 6px;font-size:14px}
+.l2{flex-basis:100%;display:flex;gap:6px;align-items:center;padding-left:28px}
+.it input[type=number]{width:62px;padding:5px 6px;font-size:14px}
 .it select{padding:5px 4px;font-size:14px}
 .it .x{border:0;background:none;color:var(--mut);padding:2px 6px}
 .mut{color:var(--mut);font-size:14px}
-.big{width:80px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
+.note input{width:20px;height:20px;accent-color:var(--ac);flex:none}
+.big{width:90px}
+.bad{color:var(--bad);font-weight:600}
 </style>
 </head>
 <body>
 <main>
 <h1>🧳 Minha mala</h1>
-<div class="tabs" id="tabs"></div>
-<div class="row" style="margin-top:10px"><input type="text" id="nt" placeholder="Nova viagem"><button class="p" id="nb">Criar</button></div>
+<div class="nav"><button data-a="tab" data-id="trips">🧳 Viagens</button><button data-a="tab" data-id="car">🚗 Veículo</button></div>
 <div id="app"></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
 </main>
 <script>
-// item: "texto" (1 fixo) ou [texto, "dia"|"noite"|"fixo", quantidade]
 const BASE={
 "Documentos":["RG / CNH","Cartões e dinheiro","Comprovantes de reserva"],
 "Higiene":["Escova e pasta de dente","Desodorante","Shampoo","Protetor solar"],
@@ -72,47 +76,108 @@ trilha:{l:"Trilha",i:{"Roupas":["Tênis / bota de trilha",["Meias de trilha","di
 trabalho:{l:"Trabalho",i:{"Roupas":[["Roupa social","dia",1]],"Eletrônicos":["Notebook e carregador","Mouse"],"Outros":["Cartões / material de apresentação"]}},
 voo:{l:"Voo",i:{"Outros":["Travesseiro de pescoço","Tampão de ouvido","Garrafa vazia para encher após o controle"],"Documentos":["Cartão de embarque"]}}
 };
-let S={trips:[],cur:null};
-try{const r=localStorage.getItem("mala");if(r)S=JSON.parse(r)}catch(e){}
-S.trips.forEach(t=>{if(t.dias==null){t.dias=1;t.noites=0}t.items.forEach(i=>{if(!i.per){i.per="fixo";i.n=1}})});
-const save=()=>{try{localStorage.setItem("mala",JSON.stringify(S))}catch(e){}};
+const HOME=["Fechar o gás","Fechar janelas e portas","Desligar aparelhos da tomada","Tirar o lixo","Check-in feito","Carregador e documentos na bolsa de mão","Avisar alguém do roteiro"];
+const CAR={
+"Pneus e rodas":["Calibrar os pneus (inclusive o estepe)","Desgaste e idade dos pneus","Macaco, chave de roda e triângulo no lugar","Alinhamento e balanceamento, se puxar ou vibrar"],
+"Motor e fluidos":["Nível e validade do óleo do motor","Líquido de arrefecimento","Fluido de freio","Água do limpador de para-brisa","Correias e mangueiras (aspecto)","Filtros de ar e combustível, se estiverem no prazo"],
+"Freios e suspensão":["Pastilhas e discos de freio","Amortecedores e ruídos na suspensão"],
+"Elétrica e luzes":["Bateria (carga e bornes)","Faróis baixo e alto","Lanternas, luz de freio, ré e setas","Palhetas do limpador"],
+"Segurança e documentos":["CNH válida","Documento do veículo (CRLV) em dia","Seguro e assistência 24h (telefone à mão)","Triângulo de sinalização","Extintor (se tiver) dentro da validade","Kit de primeiros socorros"],
+"Conforto e estrada":["Ar-condicionado e filtro de cabine","Tanque cheio e paradas de abastecimento na rota","Pedágios (tag, cartão ou dinheiro)","Carregador veicular e suporte de celular","Bagagem bem distribuída e presa"]
+};
+const CAP=7;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
-const trip=()=>S.trips.find(t=>t.id===S.cur);
-const mult=(t,p)=>p==="dia"?t.dias:p==="noite"?t.noites:1;
-function addItems(t,src,obj){for(const c in obj)obj[c].forEach(x=>{const [text,per,n]=typeof x==="string"?[x,"fixo",1]:x;if(!t.items.some(i=>i.cat===c&&i.text===text))t.items.push({id:uid(),cat:c,text,per,n,done:false,src})})}
-function newTrip(name){const t={id:uid(),name,dias:1,noites:0,mods:[],items:[]};addItems(t,"base",BASE);S.trips.push(t);S.cur=t.id;save();render()}
-function toggleMod(k){const t=trip();const i=t.mods.indexOf(k);if(i>=0){t.mods.splice(i,1);t.items=t.items.filter(x=>x.src!==k)}else{t.mods.push(k);addItems(t,k,MODS[k].i)}save();render()}
-function render(){
-const tabs=document.getElementById("tabs");tabs.innerHTML="";
-S.trips.forEach(t=>{const b=document.createElement("button");b.textContent=t.name;if(t.id===S.cur)b.className="on";b.onclick=()=>{S.cur=t.id;save();render()};tabs.appendChild(b)});
-const app=document.getElementById("app");const t=trip();
-if(!t){app.innerHTML='<p class="mut">Crie uma viagem para começar.</p>';return}
-const done=t.items.filter(i=>i.done).length,tot=t.items.length;
-let h='<h2>Datas</h2><div class="row"><label>Ida <input type="date" id="di" value="'+(t.ini||'')+'"></label><label>Volta <input type="date" id="df" min="'+(t.ini||'')+'" value="'+(t.fim||'')+'"></label></div><p class="mut" style="margin:8px 0 0">'+(t.ini&&t.fim?t.dias+' dias · '+t.noites+' noites':'Escolha as datas de ida e volta.')+'</p>';
-h+='<h2>Tipo de viagem</h2><div class="row">'+Object.keys(MODS).map(k=>`<button class="chip ${t.mods.includes(k)?"on":""}" data-m="${k}">${MODS[k].l}</button>`).join("")+'</div>';
-h+=`<h2>Progresso · ${done}/${tot}</h2><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div>`;
-const cats=[...new Set(t.items.map(i=>i.cat))];
-cats.forEach(c=>{h+=`<div class="cat"><h3>${c}</h3>`+t.items.filter(i=>i.cat===c).map(i=>`<div class="it ${i.done?"done":""}"><input type="checkbox" data-c="${i.id}" ${i.done?"checked":""}><span class="t"></span><span class="tot">×${i.n*mult(t,i.per)}</span><input type="number" min="0" data-n="${i.id}" value="${i.n}"><select data-p="${i.id}"><option value="fixo"${i.per==="fixo"?" selected":""}>fixo</option><option value="dia"${i.per==="dia"?" selected":""}>/dia</option><option value="noite"${i.per==="noite"?" selected":""}>/noite</option></select><button class="x" data-d="${i.id}" title="Remover">✕</button></div>`).join("")+"</div>"});
-h+='<h2>Adicionar item</h2><div class="row"><input type="text" id="ai" placeholder="Item"><input type="text" id="ac" placeholder="Categoria" style="max-width:130px"></div><div class="row" style="margin-top:8px"><input type="number" id="an" min="0" value="1" style="width:70px"><select id="ap"><option value="fixo">fixo</option><option value="dia">/dia</option><option value="noite">/noite</option></select><button class="p" id="ab">Adicionar</button></div>';
-h+='<div class="row" style="margin-top:22px"><button id="rs">Desmarcar tudo</button><button id="dl">Excluir viagem</button></div>';
-app.innerHTML=h;
-const spans=app.querySelectorAll(".it .t");let n=0;
-cats.forEach(c=>t.items.filter(i=>i.cat===c).forEach(i=>{spans[n++].textContent=i.text}));
-const item=id=>t.items.find(x=>x.id===id);
-const calc=()=>{if(t.ini&&t.fim&&t.fim>=t.ini){const d=Math.round((Date.parse(t.fim)-Date.parse(t.ini))/864e5);t.noites=d;t.dias=d+1}};
-document.getElementById("di").onchange=e=>{t.ini=e.target.value;if(t.fim&&t.fim<t.ini)t.fim=t.ini;calc();save();render()};
-document.getElementById("df").onchange=e=>{t.fim=e.target.value;calc();save();render()};
-app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>toggleMod(b.dataset.m));
-app.querySelectorAll("[data-c]").forEach(b=>b.onchange=()=>{item(b.dataset.c).done=b.checked;save();render()});
-app.querySelectorAll("[data-n]").forEach(b=>b.onchange=()=>{item(b.dataset.n).n=Math.max(0,+b.value||0);save();render()});
-app.querySelectorAll("[data-p]").forEach(b=>b.onchange=()=>{item(b.dataset.p).per=b.value;save();render()});
-app.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{t.items=t.items.filter(x=>x.id!==b.dataset.d);save();render()});
-document.getElementById("ab").onclick=()=>{const x=document.getElementById("ai").value.trim();if(!x)return;t.items.push({id:uid(),cat:document.getElementById("ac").value.trim()||"Outros",text:x,per:document.getElementById("ap").value,n:Math.max(0,+document.getElementById("an").value||0),done:false,src:"custom"});save();render()};
-document.getElementById("rs").onclick=()=>{t.items.forEach(i=>i.done=false);save();render()};
-document.getElementById("dl").onclick=()=>{if(!confirm("Excluir esta viagem?"))return;S.trips=S.trips.filter(x=>x.id!==t.id);S.cur=S.trips[0]?S.trips[0].id:null;save();render()};
+const fmt=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:2});
+let S={trips:[],cur:null,vehicles:[],vcur:null,tab:"trips"};
+try{const r=localStorage.getItem("mala");if(r)S=JSON.parse(r)}catch(e){}
+function migrate(){
+ S.trips=S.trips||[];S.vehicles=S.vehicles||[];S.tab=S.tab||"trips";
+ S.trips.forEach(t=>{if(t.dias==null){t.dias=1;t.noites=0}
+  if(!t.home)t.home=HOME.map(x=>({id:uid(),text:x,done:false}));
+  t.items.forEach(i=>{if(!i.per){i.per="fixo";i.n=1}})});
 }
-document.getElementById("nb").onclick=()=>{const i=document.getElementById("nt");const v=i.value.trim();if(v){newTrip(v);i.value=""}};
-document.getElementById("nt").onkeydown=e=>{if(e.key==="Enter")document.getElementById("nb").click()};
+migrate();
+const save=()=>{try{localStorage.setItem("mala",JSON.stringify(S))}catch(e){}};
+const trip=()=>S.trips.find(t=>t.id===S.cur);
+const veh=()=>S.vehicles.find(v=>v.id===S.vcur);
+const lav=t=>t.lavar===undefined?t.dias>=CAP:t.lavar;
+function qty(t,i){const w=lav(t)&&i.cat==="Roupas";const d=w?Math.min(t.dias,CAP):t.dias,n=w?Math.min(t.noites,CAP-1):t.noites;return i.n*(i.per==="dia"?d:i.per==="noite"?n:1)}
+function addItems(t,src,obj){for(const c in obj)obj[c].forEach(x=>{const [text,per,n]=typeof x==="string"?[x,"fixo",1]:x;if(!t.items.some(i=>i.cat===c&&i.text===text))t.items.push({id:uid(),cat:c,text,per,n,w:0,done:false,src})})}
+const sel=(cur,id)=>`<select data-c="per" data-id="${id}">`+[["fixo","fixo"],["dia","/dia"],["noite","/noite"]].map(o=>`<option value="${o[0]}"${cur===o[0]?" selected":""}>${o[1]}</option>`).join("")+"</select>";
+function viewTrips(){
+ const t=trip();
+ let h='<div class="tabs">'+S.trips.map(x=>`<button class="${x.id===S.cur?"on":""}" data-a="pick" data-id="${x.id}">${esc(x.name)}</button>`).join("")+'</div><div class="row" style="margin-top:10px"><input type="text" id="nt" placeholder="Nova viagem"><button class="p" data-a="new">Criar</button></div>';
+ if(!t)return h+'<p class="mut">Crie uma viagem para começar.</p>'+dataBox();
+ const done=t.items.filter(i=>i.done).length,tot=t.items.length;
+ h+='<h2>Datas</h2><div class="row"><label>Ida <input type="date" data-c="ini" value="'+(t.ini||"")+'"></label><label>Volta <input type="date" data-c="fim" min="'+(t.ini||"")+'" value="'+(t.fim||"")+'"></label></div><p class="mut" style="margin:8px 0 0">'+(t.ini&&t.fim?`${t.dias} dias · ${t.noites} noites`:`Escolha as datas de ida e volta (por enquanto: ${t.dias} dias · ${t.noites} noites).`)+"</p>";
+ if(t.dias>=CAP)h+=`<label class="note"><input type="checkbox" data-c="lavar" ${lav(t)?"checked":""}><span>Viagem de ${t.dias} dias: sugiro lavar roupas. Marcado, as roupas são contadas para no máximo ${CAP} dias.</span></label>`;
+ h+='<h2>Tipo de viagem</h2><div class="row">'+Object.keys(MODS).map(k=>`<button class="chip ${t.mods.includes(k)?"on":""}" data-a="mod" data-id="${k}">${MODS[k].l}</button>`).join("")+"</div>";
+ const kg=t.items.reduce((s,i)=>s+(i.w||0)*qty(t,i),0),over=t.lim&&kg>t.lim;
+ h+=`<h2>Peso</h2><div class="row"><label>Franquia (kg) <input type="number" class="big" min="0" step="0.5" data-c="lim" value="${t.lim||""}"></label><span class="${over?"bad":"mut"}">Estimado: ${fmt(kg)} kg${t.lim?` / ${fmt(t.lim)} kg`:""}${over?" · acima do limite":""}</span></div>`;
+ h+=`<h2>Progresso · ${done}/${tot}</h2><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div>`;
+ [...new Set(t.items.map(i=>i.cat))].forEach(c=>{h+=`<div class="cat"><h3>${esc(c)}</h3>`+t.items.filter(i=>i.cat===c).map(i=>`<div class="it ${i.done?"done":""}"><input type="checkbox" data-c="done" data-id="${i.id}" ${i.done?"checked":""}><span class="t">${esc(i.text)}</span><span class="tot">×${qty(t,i)}</span><button class="x" data-a="del" data-id="${i.id}" title="Remover">✕</button><div class="l2"><input type="number" min="0" data-c="n" data-id="${i.id}" value="${i.n}">${sel(i.per,i.id)}<input type="number" min="0" step="0.05" data-c="w" data-id="${i.id}" value="${i.w||""}" placeholder="0"><span class="mut">kg cada</span></div></div>`).join("")+"</div>"});
+ h+='<h2>Adicionar item</h2><div class="row"><input type="text" id="ai" placeholder="Item"><input type="text" id="ac" placeholder="Categoria" style="max-width:130px"></div><div class="row" style="margin-top:8px"><input type="number" id="an" min="0" value="1" style="width:70px"><select id="ap"><option value="fixo">fixo</option><option value="dia">/dia</option><option value="noite">/noite</option></select><button class="p" data-a="add">Adicionar</button></div>';
+ h+='<h2>Antes de sair de casa</h2><div class="cat">'+t.home.map(x=>`<div class="it ${x.done?"done":""}"><input type="checkbox" data-c="hdone" data-id="${x.id}" ${x.done?"checked":""}><span class="t">${esc(x.text)}</span><button class="x" data-a="hdel" data-id="${x.id}" title="Remover">✕</button></div>`).join("")+'</div><div class="row"><input type="text" id="hi" placeholder="Novo lembrete"><button data-a="hadd">+</button></div>';
+ h+='<div class="row" style="margin-top:22px"><button data-a="reset">Desmarcar tudo</button><button data-a="dup">Duplicar viagem</button><button data-a="delt">Excluir viagem</button></div>';
+ return h+dataBox();
+}
+function viewCar(){
+ const v=veh();
+ let h='<div class="tabs">'+S.vehicles.map(x=>`<button class="${x.id===S.vcur?"on":""}" data-a="vpick" data-id="${x.id}">${esc(x.name)}</button>`).join("")+'</div><div class="row" style="margin-top:10px"><input type="text" id="nv" placeholder="Novo veículo (ex.: Carro)"><button class="p" data-a="vnew">Criar</button></div>';
+ if(!v)return h+'<p class="mut">Crie um veículo para ver o que revisar antes da viagem. O que você não souber avaliar, leve a uma oficina.</p>'+dataBox();
+ const done=v.items.filter(i=>i.done).length,tot=v.items.length;
+ h+=`<h2>Revisão antes da viagem · ${done}/${tot}</h2><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div>`;
+ [...new Set(v.items.map(i=>i.cat))].forEach(c=>{h+=`<div class="cat"><h3>${esc(c)}</h3>`+v.items.filter(i=>i.cat===c).map(i=>`<div class="it ${i.done?"done":""}"><input type="checkbox" data-c="cdone" data-id="${i.id}" ${i.done?"checked":""}><span class="t">${esc(i.text)}</span><button class="x" data-a="cdel" data-id="${i.id}" title="Remover">✕</button></div>`).join("")+"</div>"});
+ h+='<h2>Adicionar item</h2><div class="row"><input type="text" id="ci" placeholder="Item"><input type="text" id="cc" placeholder="Categoria" style="max-width:130px"><button class="p" data-a="cadd">+</button></div>';
+ h+='<div class="row" style="margin-top:22px"><button data-a="creset">Desmarcar tudo</button><button data-a="cdelv">Excluir veículo</button></div>';
+ return h+dataBox();
+}
+const dataBox=()=>'<h2>Dados</h2><div class="row"><button data-a="exp">Exportar backup</button><button data-a="imp">Importar backup</button></div><p class="mut">Os dados ficam só neste aparelho. Exporte um backup de vez em quando.</p>';
+function render(){
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("on",b.dataset.id===S.tab));
+ $("app").innerHTML=S.tab==="car"?viewCar():viewTrips();
+}
+const calc=t=>{if(t.ini&&t.fim&&t.fim>=t.ini){const d=Math.round((Date.parse(t.fim)-Date.parse(t.ini))/864e5);t.noites=d;t.dias=d+1}};
+const val=id=>$(id).value.trim();
+const A={
+ tab(el){S.tab=el.dataset.id},
+ pick(el){S.cur=el.dataset.id},
+ new(){const v=val("nt");if(!v)return;const t={id:uid(),name:v,dias:1,noites:0,mods:[],items:[],home:HOME.map(x=>({id:uid(),text:x,done:false}))};addItems(t,"base",BASE);S.trips.push(t);S.cur=t.id},
+ mod(el){const t=trip(),k=el.dataset.id,i=t.mods.indexOf(k);if(i>=0){t.mods.splice(i,1);t.items=t.items.filter(x=>x.src!==k)}else{t.mods.push(k);addItems(t,k,MODS[k].i)}},
+ del(el){const t=trip();t.items=t.items.filter(x=>x.id!==el.dataset.id)},
+ add(){const x=val("ai");if(!x)return;trip().items.push({id:uid(),cat:val("ac")||"Outros",text:x,per:$("ap").value,n:Math.max(0,+$("an").value||0),w:0,done:false,src:"custom"})},
+ hadd(){const x=val("hi");if(x)trip().home.push({id:uid(),text:x,done:false})},
+ hdel(el){const t=trip();t.home=t.home.filter(x=>x.id!==el.dataset.id)},
+ reset(){const t=trip();t.items.forEach(i=>i.done=false);t.home.forEach(i=>i.done=false)},
+ dup(){const t=trip(),c=JSON.parse(JSON.stringify(t));c.id=uid();c.name=t.name+" (cópia)";c.ini=c.fim="";c.items.forEach(i=>{i.id=uid();i.done=false});c.home.forEach(i=>{i.id=uid();i.done=false});S.trips.push(c);S.cur=c.id},
+ delt(){if(!confirm("Excluir esta viagem?"))return;S.trips=S.trips.filter(x=>x.id!==S.cur);S.cur=S.trips[0]?S.trips[0].id:null},
+ vpick(el){S.vcur=el.dataset.id},
+ vnew(){const n=val("nv");if(!n)return;const v={id:uid(),name:n,items:[]};for(const c in CAR)CAR[c].forEach(x=>v.items.push({id:uid(),cat:c,text:x,done:false}));S.vehicles.push(v);S.vcur=v.id},
+ cadd(){const x=val("ci");if(x)veh().items.push({id:uid(),cat:val("cc")||"Outros",text:x,done:false})},
+ cdel(el){const v=veh();v.items=v.items.filter(x=>x.id!==el.dataset.id)},
+ creset(){veh().items.forEach(i=>i.done=false)},
+ cdelv(){if(!confirm("Excluir este veículo?"))return;S.vehicles=S.vehicles.filter(x=>x.id!==S.vcur);S.vcur=S.vehicles[0]?S.vehicles[0].id:null},
+ exp(){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="minha-mala-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return 1},
+ imp(){$("imp").click();return 1}
+};
+const item=id=>trip().items.find(x=>x.id===id);
+const C={
+ done(el){item(el.dataset.id).done=el.checked},
+ n(el){item(el.dataset.id).n=Math.max(0,+el.value||0)},
+ per(el){item(el.dataset.id).per=el.value},
+ w(el){item(el.dataset.id).w=Math.max(0,+el.value||0)},
+ ini(el){const t=trip();t.ini=el.value;if(t.fim&&t.fim<t.ini)t.fim=t.ini;calc(t)},
+ fim(el){const t=trip();t.fim=el.value;calc(t)},
+ lim(el){trip().lim=Math.max(0,+el.value||0)},
+ lavar(el){trip().lavar=el.checked},
+ hdone(el){trip().home.find(x=>x.id===el.dataset.id).done=el.checked},
+ cdone(el){veh().items.find(x=>x.id===el.dataset.id).done=el.checked}
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||!A[el.dataset.a])return;if(!A[el.dataset.a](el)){save();render()}});
+document.addEventListener("change",e=>{const el=e.target;if(!el.dataset||!C[el.dataset.c])return;C[el.dataset.c](el);save();render()});
+$("imp").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.trips))throw 0;if(!confirm("Substituir os dados atuais pelo backup?"))return;S=d;migrate();save();render()}catch(x){alert("Arquivo de backup inválido.")}};r.readAsText(f)});
 render();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
